@@ -1,59 +1,144 @@
-# OrdGanttRoApp
+# Gantt RO App — Critical Path Calculator
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.0.0.
+A web application for **project scheduling** using the **Critical Path Method (CPM)**. Built with Angular 20, it lets you define project tasks, compute earliest/latest dates, detect the critical path, and visualize results on an interactive Gantt diagram.
 
-## Development server
+---
 
-To start a local development server, run:
+## Features
+
+- **Task Input Table** — Enter tasks with their durations and predecessor dependencies
+- **Read-only Validation** — Lock the table after validation and display successors alongside predecessors
+- **Critical Path Calculation** — Forward & backward pass using Kahn's topological sort algorithm
+- **Results Table** — View per-task metrics: earliest/latest start & finish dates, total float, and free float
+- **Gantt Diagram** — Visual timeline with dual-bar rendering (early vs. late dates) and critical path highlighted
+- **Cycle Detection** — Throws an error if cyclic dependencies are found in the task graph
+
+---
+
+## Tech Stack
+
+| Layer       | Technology                          |
+|-------------|-------------------------------------|
+| Framework   | [Angular 20](https://angular.dev/)  |
+| Language    | TypeScript 5.8                      |
+| Styling     | SCSS + [Tailwind CSS v4](https://tailwindcss.com/) |
+| Icons       | Font Awesome 7                      |
+| Testing     | Karma + Jasmine                     |
+| Build Tool  | Angular CLI / ESBuild               |
+
+---
+
+## Project Structure
+
+```
+ord-gantt-ro-app/
+├── src/
+│   ├── app/
+│   │   ├── features/
+│   │   │   ├── task-input-table/     # Task entry form (editable + read-only modes)
+│   │   │   ├── task-container/       # Host component orchestrating the workflow
+│   │   │   ├── gantt-diagram/        # Gantt chart visualization
+│   │   │   └── tab-results/          # Results table (floats, critical path)
+│   │   ├── shared/
+│   │   │   ├── models/
+│   │   │   │   └── task-model.ts     # Task & TaskResult interfaces
+│   │   │   ├── services/
+│   │   │   │   └── critical-path.service.ts  # CPM algorithm
+│   │   │   ├── layout/               # App shell / layout component
+│   │   │   └── ui/                   # Reusable UI components
+│   │   ├── app.routes.ts
+│   │   └── app.config.ts
+│   ├── styles/
+│   └── index.html
+├── prototype.html                    # Standalone HTML prototype
+├── angular.json
+├── package.json
+└── tsconfig.json
+```
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- **Node.js** ≥ 18.x
+- **npm** ≥ 9.x
+- **Angular CLI** ≥ 20
 
 ```bash
+npm install -g @angular/cli
+```
+
+### Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/<your-username>/ord-gantt-ro-app.git
+cd ord-gantt-ro-app
+
+# Install dependencies
+npm install
+```
+
+### Running the Development Server
+
+```bash
+npm start
+# or
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Navigate to `http://localhost:4200`. The app will automatically reload on file changes.
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### Running Tests
 
 ```bash
-ng generate component component-name
+npm test
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+### Building for Production
 
 ```bash
-ng generate --help
+npm run build
 ```
 
-## Building
+Output is placed in the `dist/` directory.
 
-To build the project run:
+---
 
-```bash
-ng build
+## Critical Path Algorithm
+
+The `CriticalPathService` implements the standard CPM workflow:
+
+1. **Topological Sort** (Kahn's algorithm) — determines task processing order
+2. **Forward Pass** — computes `earliestStart` and `earliestFinish` for each task
+3. **Backward Pass** — computes `latestStart` and `latestFinish` from project end
+4. **Float Calculation**:
+   - `totalFloat = latestStart − earliestStart`
+   - `freeFloat = min(successors.earliestStart) − earliestFinish`
+5. **Critical Path** — tasks where `totalFloat === 0`
+
+---
+
+## Data Model
+
+```typescript
+interface Task {
+  id: string;           // e.g. "A", "B", "T1"
+  duration: number;     // duration in days
+  predecessors: string[];
+}
+
+interface TaskResult extends Task {
+  earliestStart:  number;
+  earliestFinish: number;
+  latestStart:    number;
+  latestFinish:   number;
+  totalFloat:     number;
+  freeFloat:      number;
+  isCritical:     boolean;
+}
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+---
