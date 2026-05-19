@@ -1,0 +1,174 @@
+<!-- ── Header ──────────────────────────────────────────────────────────────── -->
+<div class="sec-header">
+  <div>
+    <div class="sec-title">Saisie des tâches</div>
+    <div class="sec-sub">Tâches, durées et antérieures (séparées par virgule)</div>
+  </div>
+</div>
+ 
+<!-- ── Tableau via BaseTableComponent ──────────────────────────────────────── -->
+<app-base-table>
+  <table>
+    <colgroup>
+      <col style="width: 110px" />
+      <col style="width: 150px" />
+      @if (isReadonly) {
+        <col style="width: 150px" />
+        <col style="width: 150px" />
+        <col />
+      } @else {
+        <col />
+        <col style="width: 48px" />
+      }
+    </colgroup>
+ 
+    <thead>
+      <tr>
+        <th>Tâche</th>
+        <th>Durée (jours)</th>
+        <th>Antérieures</th>
+        @if (isReadonly) {
+          <th>Successeurs</th>
+          <th></th>
+        }
+        @if (!isReadonly) {
+          <th></th>
+        }
+      </tr>
+    </thead>
+ 
+    <tbody>
+ 
+      <!-- État vide -->
+      @if (rows().length === 0) {
+        <tr class="tbl-empty-row">
+          <td [attr.colspan]="isReadonly ? 5 : 4">
+            Aucune tâche — cliquez sur "Ajouter une tâche"
+          </td>
+        </tr>
+      }
+ 
+      <!-- Lignes de saisie ou affichage -->
+      @for (row of rows(); track trackByUid($index, row)) {
+        <tr [class.readonly-row]="isReadonly">
+          <!-- Tâche -->
+          <td>
+            @if (!isReadonly) {
+              <input
+                class="tbl-field tbl-field--id"
+                [class.is-invalid]="row.errors.id"
+                type="text"
+                placeholder="ex: A"
+                maxlength="12"
+                [(ngModel)]="row.id"
+                (input)="clearError(row, 'id')"
+              />
+            } @else {
+              <span class="cell-readonly">{{ row.id }}</span>
+            }
+          </td>
+ 
+          <!-- Durée -->
+          <td>
+            @if (!isReadonly) {
+              <input
+                class="tbl-field"
+                [class.is-invalid]="row.errors.duration"
+                type="number"
+                placeholder="0"
+                min="0"
+                step="1"
+                [(ngModel)]="row.duration"
+                (input)="clearError(row, 'duration')"
+              />
+            } @else {
+              <span class="cell-readonly">{{ row.duration }}</span>
+            }
+          </td>
+ 
+          <!-- Antérieures -->
+          <td>
+            @if (!isReadonly) {
+              <input
+                class="tbl-field"
+                type="text"
+                placeholder="ex: A,B"
+                [(ngModel)]="row.predecessors"
+              />
+            } @else {
+              <span class="cell-readonly">{{ row.predecessors || '—' }}</span>
+            }
+          </td>
+ 
+          <!-- Successeurs -->
+          @if (isReadonly) {
+            <td>
+              <span class="cell-readonly">{{ row.successors || '—' }}</span>
+            </td>
+            <td></td>
+          }
+ 
+          <!-- Supprimer -->
+          @if (!isReadonly) {
+            <td>
+              <button
+                class="btn-row-delete"
+                (click)="removeRow(row._uid)"
+                title="Supprimer"
+                type="button"
+              >
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                  <path
+                    d="M1 1l8 8M9 1L1 9"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            </td>
+          }
+        </tr>
+      }
+ 
+    </tbody>
+  </table>
+</app-base-table>
+ 
+<!-- ── Compteur ─────────────────────────────────────────────────────────────── -->
+@if (rowCount() > 0 && !isReadonly) {
+  <p class="tbl-count-bar">
+    <strong>{{ rowCount() }}</strong>
+    tâche{{ rowCount() > 1 ? 's' : '' }}
+  </p>
+}
+
+<!-- ── Actions ──────────────────────────────────────────────────────────────── -->
+@if (!isReadonly) {
+  <div class="actions-bar">
+    <button class="btn-tbl-add" type="button" (click)="addRow()">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+        <path
+          d="M6 1v10M1 6h10"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        />
+      </svg>
+      Ajouter une tâche
+    </button>
+
+    <button class="btn-tbl-validate" type="button" (click)="validate()">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+        <path
+          d="M1 6l4 4 6-7"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      Valider
+    </button>
+  </div>
+}

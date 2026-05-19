@@ -1,0 +1,35 @@
+:root {
+  // Surfaces
+  --surface:        #ffffff;
+  --surface-muted:  #f7f7f4;
+  --surface-hover:  #f0f0eb;
+
+  // Bordures
+  --border:         rgba(0, 0, 0, 0.10);
+  --border-strong:  rgba(0, 0, 0, 0.22);
+
+  // Accent principal (vert foncé = "touche sombre" sur fond clair)
+  --accent:         #3B6D11;
+  --accent-mid:     #639922;
+  --accent-dim:     #EAF3DE;
+  --accent-border:  #97C459;
+
+  // Danger
+  --danger:         #A32D2D;
+  --danger-dim:     #FCEBEB;
+  --danger-border:  #F09595;
+
+  // Typographie
+  --text:           #1a1a1a;
+  --text-muted:     #6b6b6b;
+  --text-dim:       #c0bdb5;
+
+  // Familles de polices
+  --mono:           'IBM Plex Mono', monospace;
+  --display:        'Syne', sans-serif;
+
+  // Rayons
+  --radius-sm:      6px;
+  --radius-md:      8px;
+  --radius-lg:      10px;
+}

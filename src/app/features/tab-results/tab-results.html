@@ -1,0 +1,95 @@
+<div class="section" id="sec-results">
+  <div class="sec-header">
+    <div>
+      <div class="sec-title">Résultats du chemin critique</div>
+      <div class="sec-sub">Marges calculées · tâches critiques surlignées</div>
+    </div>
+  </div>
+
+  <!-- ── Définitions des marges ───────────────────────────────────────────── -->
+  <div class="def-cards">
+    <div class="def-card">
+      <div class="def-card-title">
+        <span class="def-badge">M<sub>i</sub> = T<sub>i</sub> − t<sub>i</sub></span>
+        Marge Totale
+      </div>
+      <div class="def-card-body">
+        Retard maximum que peut prendre la réalisation d'une tâche
+        <strong>sans retarder la durée totale du projet</strong>.
+        Elle est <em>nulle</em> sur le chemin critique.
+      </div>
+    </div>
+    <div class="def-card">
+      <div class="def-card-title">
+        <span class="def-badge">m<sub>i</sub> = min(t<sub>j</sub> − d<sub>ij</sub> − t<sub>i</sub>)</span>
+        Marge Libre
+      </div>
+      <div class="def-card-body">
+        Retard que peut prendre une tâche
+        <strong>sans remettre en cause les dates au plus tôt des tâches suivantes</strong>,
+        donc sans retarder le projet.
+        Elle est <em>nulle</em> sur le chemin critique.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Tableau ───────────────────────────────────────────────────────────── -->
+  <app-base-table>
+    <table>
+      <colgroup>
+        <col style="width: 120px" />
+        <col />
+        <col />
+      </colgroup>
+
+      <thead>
+        <tr>
+          <th>Tâche</th>
+          <th>
+            Marge Totale
+            <span class="th-formula">M<sub>i</sub> = T<sub>i</sub> − t<sub>i</sub></span>
+          </th>
+          <th>
+            Marge Libre
+            <span class="th-formula">m<sub>i</sub> = min(t<sub>j</sub> − d<sub>ij</sub> − t<sub>i</sub>)</span>
+          </th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @if (tasks.length === 0) {
+          <tr class="tbl-empty-row">
+            <td colspan="3">Aucun résultat — validez les tâches d'abord</td>
+          </tr>
+        }
+
+        @for (task of tasks; track task.id) {
+          <tr [class.crit-row]="task.isCritical">
+            <td class="cell-id">
+              {{ task.id }}
+              @if (task.isCritical) {
+                <span class="badge-crit">Critique</span>
+              }
+            </td>
+            <td class="cell-margin">
+              <span [class.margin-zero]="task.totalFloat === 0">
+                {{ task.totalFloat }}
+              </span>
+            </td>
+            <td class="cell-margin">
+              <span [class.margin-zero]="task.freeFloat === 0">
+                {{ task.freeFloat }}
+              </span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </app-base-table>
+
+  <!-- ── Légende ──────────────────────────────────────────────────────────── -->
+  <div class="legend">
+    <div class="legend-item"><span class="dot dot-crit"></span> Chemin critique (marge = 0)</div>
+    <div class="legend-item"><span class="dot dot-norm"></span> Tâche non critique</div>
+  </div>
+</div>

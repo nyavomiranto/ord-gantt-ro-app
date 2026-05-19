@@ -1,0 +1,65 @@
+<!-- ── Gantt ──────────────────────────────────────────────────────────────── -->
+<div class="section" id="sec-gantt">
+  <div class="sec-header">
+    <div>
+      <div class="sec-title">Diagramme de Gantt</div>
+      <div class="sec-sub">Barres proportionnelles à la durée · marge libre en gris</div>
+    </div>
+  </div>
+  
+  <div class="gantt-scroll">
+    <div class="gantt-wrap">
+      <!-- En-têtes avec jours -->
+      <div class="gantt-header">
+        <div class="gantt-label-col">Tâche</div>
+        <div class="gantt-timeline">
+          @for (day of days; track day.day) {
+            <div class="gantt-day">{{ day.day }}</div>
+          }
+        </div>
+      </div>
+
+      <!-- Lignes des tâches -->
+      @for (bar of ganttBars; track bar.taskId) {
+        <div class="gantt-row">
+          <div class="gantt-row-label" [class.critical]="bar.isOnCriticalPath">{{ bar.taskId }}</div>
+          <div class="gantt-track">
+            <!-- Grilles verticales -->
+            @for (gridDay of bar.gridLines; track gridDay) {
+              <div class="gantt-grid-line" [style.left.%]="getPctWidth(gridDay)"></div>
+            }
+            
+            <!-- Barre principale -->
+            <div 
+              class="gantt-bar"
+              [class.critical]="bar.isOnCriticalPath"
+              [class.normal]="!bar.isOnCriticalPath"
+              [style.left.%]="bar.leftPct"
+              [style.width.%]="bar.widthPct"
+              [title]="bar.taskId + ': ' + bar.duration + 'j'">
+              {{ bar.duration }}j
+            </div>
+
+            <!-- Marge libre -->
+            @if (bar.hasFloat) {
+              <div 
+                class="gantt-float"
+                [style.left.%]="bar.floatLeftPct"
+                [style.width.%]="bar.floatWidthPct">
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="legend" style="margin-top:.75rem; margin-bottom: 30px;">
+    <div class="legend-item"><span class="dot dot-crit"></span> Tâche critique</div>
+    <div class="legend-item"><span class="dot dot-norm"></span> Tâche non critique</div>
+    <div class="legend-item">
+      <span style="display:inline-block;width:22px;height:4px;border-radius:2px;background:rgba(0,0,0,.12);"></span>
+      Marge libre
+    </div>
+  </div>
+</div>

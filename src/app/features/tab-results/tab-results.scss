@@ -1,0 +1,131 @@
+/* ── Header de section ── */
+.sec-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 1.25rem; gap: 1rem; }
+.sec-title { font-family: var(--display); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+.sec-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+/* ── Cartes de définition ── */
+.def-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.def-card {
+  background: var(--surface-muted);
+  border: 0.5px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 0.9rem 1.1rem;
+}
+
+.def-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+}
+
+.def-badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11px;
+  background: var(--accent-dim);
+  color: var(--accent);
+  border: 0.5px solid var(--accent-border, var(--accent));
+  border-radius: 4px;
+  padding: 2px 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.def-card-body {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.6;
+
+  strong { color: var(--text); font-weight: 600; }
+  em { font-style: italic; color: var(--danger, #e53e3e); }
+}
+
+/* ── En-tête du tableau ── */
+.th-formula {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ── Lignes du tableau ── */
+.crit-row {
+  background: var(--accent-dim);
+  font-weight: 500;
+}
+
+.cell-id {
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.badge-crit {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: rgba(229, 62, 62, 0.12);
+  color: #c53030;
+  border: 0.5px solid rgba(229, 62, 62, 0.35);
+  border-radius: 3px;
+  padding: 1px 5px;
+}
+
+.cell-margin {
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.margin-zero {
+  color: var(--danger, #e53e3e);
+  font-weight: 700;
+}
+
+/* ── Légende ── */
+.legend {
+  display: flex;
+  gap: 2rem;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot-crit { background: var(--accent); }
+.dot-norm { background: var(--text-dim); opacity: 0.5; border: 1px solid var(--border-strong); }

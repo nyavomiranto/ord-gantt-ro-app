@@ -1,0 +1,51 @@
+<div class="section">
+  <!-- Stepper  ──────────────────────────────────────────────────────────────── -->
+  <div class="stepper">
+    <!-- Étape 1 : Saisie ──────────────────────────────────────── -->
+    <div class="step" [class.active]="!isValidated()" [class.done]="isValidated()">
+      <div class="step-num">1</div>
+      <span>Saisie</span>
+    </div>
+    <div class="step-line" [class.done]="isValidated()"></div>
+
+    <!-- Étape 2 : Gantt ──────────────────────────────────────── -->
+    <div class="step" [class.active]="isValidated()" [class.done]="false">
+      <div class="step-num">2</div>
+      <span>Gantt</span>
+    </div>
+    <div class="step-line" [class.done]="false"></div>
+
+    <!-- Étape 3 : Résultats ──────────────────────────────────── -->
+    <div class="step" [class.active]="isValidated()" [class.done]="false">
+      <div class="step-num">3</div>
+      <span>Résultats</span>
+    </div>
+  </div>
+
+  <!-- Étape 1 : Saisie (toujours visible) ────────────────────────────────────── -->
+  <app-task-input-table 
+    [isReadonly]="isValidated()"
+    (validated)="onTasksValidated($event)">
+  </app-task-input-table>
+
+  <!-- Étape 2 & 3 : Résultats (après validation) ───────────────────────────── -->
+  @if (isValidated()) {
+    <app-gantt-diagram [tasks]="validatedTasks()"></app-gantt-diagram>
+    <app-tab-results [tasks]="validatedTasks()"></app-tab-results>
+
+    <!-- Bouton pour revenir à la saisie ──────────────────────────────────────── -->
+    <div class="actions-edit">
+      <button class="btn-edit" (click)="onEditAgain()">
+        <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
+          <path
+            d="M7.5 1.5l2 2-6 6H1.5v-2l6-6z"
+            stroke="currentColor"
+            stroke-width="1.1"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Modifier la saisie
+      </button>
+    </div>
+  }
+</div>
