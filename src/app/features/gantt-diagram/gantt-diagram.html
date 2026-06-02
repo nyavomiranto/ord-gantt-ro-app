@@ -3,12 +3,13 @@
   <div class="sec-header">
     <div>
       <div class="sec-title">Diagramme de Gantt</div>
-      <div class="sec-sub">Barres proportionnelles à la durée · marge libre en gris</div>
+      <div class="sec-sub">Date au plus tôt · Date au plus tard · Chemin critique en rouge</div>
     </div>
   </div>
-  
+
   <div class="gantt-scroll">
-    <div class="gantt-wrap">
+    <div class="gantt-wrap" #ganttWrap>
+
       <!-- En-têtes avec jours -->
       <div class="gantt-header">
         <div class="gantt-label-col">Tâche</div>
@@ -22,44 +23,84 @@
       <!-- Lignes des tâches -->
       @for (bar of ganttBars; track bar.taskId) {
         <div class="gantt-row">
-          <div class="gantt-row-label" [class.critical]="bar.isOnCriticalPath">{{ bar.taskId }}</div>
+          <div class="gantt-row-label" [class.critical]="bar.isOnCriticalPath">
+            {{ bar.taskId }}
+          </div>
           <div class="gantt-track">
+
             <!-- Grilles verticales -->
             @for (gridDay of bar.gridLines; track gridDay) {
               <div class="gantt-grid-line" [style.left.%]="getPctWidth(gridDay)"></div>
             }
-            
-            <!-- Barre principale -->
-            <div 
-              class="gantt-bar"
-              [class.critical]="bar.isOnCriticalPath"
-              [class.normal]="!bar.isOnCriticalPath"
-              [style.left.%]="bar.leftPct"
-              [style.width.%]="bar.widthPct"
-              [title]="bar.taskId + ': ' + bar.duration + 'j'">
+
+            <!-- Barre date au plus tard (haut — jaune) -->
+            <div
+              class="gantt-bar-late"
+              [style.left.%]="bar.lateLeftPct"
+              [style.width.%]="bar.lateWidthPct"
+              [title]="bar.taskId + ' — au plus tard: ' + bar.duration + 'j'">
               {{ bar.duration }}j
             </div>
 
-            <!-- Marge libre -->
-            @if (bar.hasFloat) {
-              <div 
-                class="gantt-float"
-                [style.left.%]="bar.floatLeftPct"
-                [style.width.%]="bar.floatWidthPct">
-              </div>
-            }
+            <!-- Barre date au plus tôt (bas — rouge si critique, gris sinon) -->
+            <div
+              class="gantt-bar-early"
+              [class.critical]="bar.isOnCriticalPath"
+              [class.normal]="!bar.isOnCriticalPath"
+              [style.left.%]="bar.earlyLeftPct"
+              [style.width.%]="bar.earlyWidthPct"
+              [title]="bar.taskId + ' — au plus tôt: ' + bar.duration + 'j'">
+              {{ bar.duration }}j
+            </div>
+
           </div>
         </div>
       }
-    </div>
-  </div>
 
+      <!-- SVG Overlay : flèches orthogonales du chemin critique -->
+      @if (arrowPaths.length > 0) {
+        <svg
+          class="gantt-arrows-svg"
+          [attr.width]="svgWidth"
+          [attr.height]="svgHeight"
+          [attr.viewBox]="'0 0 ' + svgWidth + ' ' + svgHeight"
+          xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow-crit" markerWidth="8" markerHeight="6"
+                    refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#e53e3e"/>
+            </marker>
+          </defs>
+          @for (d of arrowPaths; track $index) {
+            <path
+              [attr.d]="d"
+              stroke="#e53e3e"
+              stroke-width="2.5"
+              fill="none"
+              stroke-linecap="square"
+              stroke-linejoin="miter"
+              marker-end="url(#arrow-crit)"
+            />
+          }
+        </svg>
+      }
+
+    </div><!-- /.gantt-wrap -->
+  </div><!-- /.gantt-scroll -->
+
+  <!-- Légende -->
   <div class="legend" style="margin-top:.75rem; margin-bottom: 30px;">
-    <div class="legend-item"><span class="dot dot-crit"></span> Tâche critique</div>
-    <div class="legend-item"><span class="dot dot-norm"></span> Tâche non critique</div>
     <div class="legend-item">
-      <span style="display:inline-block;width:22px;height:4px;border-radius:2px;background:rgba(0,0,0,.12);"></span>
-      Marge libre
+      <span class="dot dot-crit"></span> Chemin critique (au plus tôt)
+    </div>
+    <div class="legend-item">
+      <span class="dot dot-norm"></span> Non critique (au plus tôt)
+    </div>
+    <div class="legend-item">
+      <span class="dot dot-late"></span> Date au plus tard
+    </div>
+    <div class="legend-item">
+      <span class="legend-arrow">➜</span> Lien critique
     </div>
   </div>
 </div>

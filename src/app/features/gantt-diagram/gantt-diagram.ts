@@ -1,21 +1,20 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges, AfterViewChecked, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TaskResult } from '../../shared/models/task-model';
 
-interface GanttDay {
-  day: number;
-}
+interface GanttDay { day: number; }
 
 interface GanttBar {
   taskId: string;
-  isCritical: boolean;
   isOnCriticalPath: boolean;
-  leftPct: number;
-  widthPct: number;
+  isCritical: boolean;
+  // Date au plus tôt (barre du bas)
+  earlyLeftPct: number;
+  earlyWidthPct: number;
+  // Date au plus tard (barre du haut)
+  lateLeftPct: number;
+  lateWidthPct: number;
   duration: number;
-  hasFloat: boolean;
-  floatLeftPct: number;
-  floatWidthPct: number;
   gridLines: number[];
 }
 
@@ -25,16 +24,35 @@ interface GanttBar {
   templateUrl: './gantt-diagram.html',
   styleUrl: './gantt-diagram.scss',
 })
-export class GanttDiagram implements OnChanges {
+export class GanttDiagram implements OnChanges, AfterViewChecked {
   @Input() tasks: TaskResult[] = [];
+  @ViewChild('ganttWrap') ganttWrapRef!: ElementRef<HTMLDivElement>;
 
   days: GanttDay[] = [];
   ganttBars: GanttBar[] = [];
   projectEnd = 0;
   criticalPath: string[] = [];
 
+  // SVG arrows
+  arrowPaths: string[] = [];
+  svgWidth = 0;
+  svgHeight = 0;
+
+  private _needsArrowCompute = false;
+  private readonly LABEL_COL_WIDTH = 90;
+  private readonly ROW_HEIGHT = 56;
+  private readonly HEADER_HEIGHT = 36;
+
   ngOnChanges(): void {
     this.renderGantt();
+    this._needsArrowCompute = true;
+  }
+
+  ngAfterViewChecked(): void {
+    if (this._needsArrowCompute) {
+      this._needsArrowCompute = false;
+      setTimeout(() => this._computeArrows(), 0);
+    }
   }
 
   private renderGantt(): void {
@@ -42,72 +60,93 @@ export class GanttDiagram implements OnChanges {
       this.days = [];
       this.ganttBars = [];
       this.criticalPath = [];
+      this.arrowPaths = [];
       return;
     }
 
-    // Calcul de la date de fin du projet
     this.projectEnd = Math.max(...this.tasks.map(t => t.latestFinish));
-
-    // Génération des jours (commençant à 0)
     this.days = Array.from({ length: this.projectEnd + 1 }, (_, i) => ({ day: i }));
-
-    // Trouver le chemin critique en remontant depuis la fin
     this.criticalPath = this._findCriticalPath();
 
-    // Génération des barres Gantt
-    this.ganttBars = this.tasks.map((task) => {
-      const leftPct = (task.earliestStart / this.projectEnd) * 100;
-      const widthPct = (task.duration / this.projectEnd) * 100;
-      const floatLeftPct = (task.earliestFinish / this.projectEnd) * 100;
-      const floatWidthPct = (task.freeFloat / this.projectEnd) * 100;
-
-      return {
-        taskId: task.id,
-        isCritical: task.isCritical,
-        isOnCriticalPath: this.criticalPath.includes(task.id),
-        leftPct,
-        widthPct,
-        duration: task.duration,
-        hasFloat: task.freeFloat > 0,
-        floatLeftPct,
-        floatWidthPct,
-        gridLines: Array.from({ length: this.projectEnd }, (_, i) => i),
-      };
-    });
+    this.ganttBars = this.tasks.map(task => ({
+      taskId: task.id,
+      isCritical: task.isCritical,
+      isOnCriticalPath: this.criticalPath.includes(task.id),
+      earlyLeftPct:  (task.earliestStart / this.projectEnd) * 100,
+      earlyWidthPct: (task.duration      / this.projectEnd) * 100,
+      lateLeftPct:   (task.latestStart   / this.projectEnd) * 100,
+      lateWidthPct:  (task.duration      / this.projectEnd) * 100,
+      duration: task.duration,
+      gridLines: Array.from({ length: this.projectEnd }, (_, i) => i),
+    }));
   }
 
-  /**
-   * Reconstruit le chemin critique en remontant depuis la fin du projet
-   * en trouvant les tâches avec marge = 0 connectées en chaîne
-   */
   private _findCriticalPath(): string[] {
     const criticalTasks = this.tasks.filter(t => t.totalFloat === 0);
     if (criticalTasks.length === 0) return [];
 
     const path: string[] = [];
-    
-    // Commencer par la tâche finale (celle avec latestFinish = projectEnd)
     let currentTask = criticalTasks.find(t => t.latestFinish === this.projectEnd);
-    
+
     while (currentTask) {
       path.unshift(currentTask.id);
-      
-      // Trouver la tâche prédécesseur qui est sur le chemin critique
-      if (currentTask.predecessors.length === 0) {
-        break;
-      }
-      
+      if (currentTask.predecessors.length === 0) break;
       currentTask = criticalTasks.find(
-        pred => currentTask!.predecessors.includes(pred.id) && 
+        pred => currentTask!.predecessors.includes(pred.id) &&
                 pred.latestFinish === currentTask!.latestStart
       );
     }
-
     return path;
+  }
+
+  private _computeArrows(): void {
+    if (!this.ganttWrapRef?.nativeElement || this.criticalPath.length < 2) {
+      this.arrowPaths = [];
+      return;
+    }
+
+    const container = this.ganttWrapRef.nativeElement;
+    const timelineWidth = container.clientWidth - this.LABEL_COL_WIDTH;
+
+    this.svgWidth  = container.clientWidth;
+    this.svgHeight = this.HEADER_HEIGHT + this.ganttBars.length * this.ROW_HEIGHT;
+
+    // Centre vertical de la barre "au plus tôt" (barre basse) :
+    // bottom: 4px + height 18px → centre = ROW_HEIGHT - 4 - 9 = 43px depuis le haut de la track
+    const earlyBarCenterY = this.ROW_HEIGHT - 4 - 9;
+
+    const paths: string[] = [];
+    for (let i = 0; i < this.criticalPath.length - 1; i++) {
+      const fromId  = this.criticalPath[i];
+      const toId    = this.criticalPath[i + 1];
+      const fromIdx = this.ganttBars.findIndex(b => b.taskId === fromId);
+      const toIdx   = this.ganttBars.findIndex(b => b.taskId === toId);
+      if (fromIdx === -1 || toIdx === -1) continue;
+
+      const from = this.ganttBars[fromIdx];
+      const to   = this.ganttBars[toIdx];
+
+      const fromX = this.LABEL_COL_WIDTH + (from.earlyLeftPct + from.earlyWidthPct) / 100 * timelineWidth;
+      const toX   = this.LABEL_COL_WIDTH + to.earlyLeftPct / 100 * timelineWidth;
+      const fromY = this.HEADER_HEIGHT + fromIdx * this.ROW_HEIGHT + earlyBarCenterY;
+      const toY   = this.HEADER_HEIGHT + toIdx   * this.ROW_HEIGHT + earlyBarCenterY;
+
+      // Flèche orthogonale en L :
+      // 1) sortir à droite de la barre source
+      // 2) descendre verticalement jusqu'à la rangée cible
+      // 3) aller horizontalement vers le début de la barre cible
+      const startX = fromX + 4;
+      const endX   = toX   - 4;
+      paths.push(
+        `M ${startX} ${fromY}` +
+        ` L ${startX} ${toY}` +
+        ` L ${endX} ${toY}`
+      );
+    }
+    this.arrowPaths = paths;
   }
 
   getPctWidth(value: number): number {
     return (value / this.projectEnd) * 100;
   }
 }
-
